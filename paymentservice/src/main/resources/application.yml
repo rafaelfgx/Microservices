@@ -1,0 +1,9 @@
+spring:
+    config:
+        import: classpath:starter.yml
+---
+server:
+    port: 8040
+spring:
+    application:
+        name: paymentservice

@@ -1,0 +1,22 @@
+spring:
+    config:
+        import: classpath:starter.yml
+---
+server:
+    port: 8020
+spring:
+    application:
+        name: notificationservice
+    mail:
+        host: localhost
+        port: 1025
+        username: admin
+        password: password
+        properties:
+            mail.smtp.connectiontimeout: 5000
+            mail.smtp.timeout: 5000
+            mail.smtp.writetimeout: 5000
+    mustache:
+        suffix: .html
+email:
+    from: noreply@company.com
