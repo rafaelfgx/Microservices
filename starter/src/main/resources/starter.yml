@@ -1,0 +1,185 @@
+server:
+    max-http-request-header-size: 16KB
+    http2:
+        enabled: true
+    request:
+        header:
+            forwarded:
+                strategy: framework
+    compression:
+        enabled: true
+spring:
+    application:
+        name: starter
+    main:
+        banner-mode: "off"
+    messages:
+        basename: starter
+        fallback-to-system-locale: false
+    jackson:
+        default-property-inclusion: non_empty
+        deserialization:
+            accept-empty-array-as-null-object: true
+            accept-empty-string-as-null-object: true
+            fail-on-null-for-primitives: false
+            use-big-decimal-for-floats: true
+        serialization:
+            order-map-entries-by-keys: true
+    web:
+        error:
+            whitelabel:
+                enabled: false
+    mvc:
+        format:
+            date: iso
+            date-time: iso
+            time: iso
+        servlet:
+            load-on-startup: 1
+    threads:
+        virtual:
+            enabled: true
+    http:
+        clients:
+            connect-timeout: 1s
+            read-timeout: 5s
+    security:
+        oauth2:
+            resourceserver:
+                jwt:
+                    issuer-uri: http://localhost:8005/realms/default
+            client:
+                registration:
+                    default:
+                        provider: default
+                        client-id: ${spring.application.name}
+                        client-secret: ${spring.application.name}
+                        authorization-grant-type: client_credentials
+                provider:
+                    default:
+                        issuer-uri: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}
+    data:
+        web:
+            pageable:
+                serialization-mode: via-dto
+        redis:
+            password: password
+            timeout: 5s
+            connect-timeout: 2s
+            repositories:
+                enabled: false
+        mongodb:
+            auto-index-creation: true
+    cache:
+        type: redis
+        redis:
+            time-to-live: 24h
+            cache-null-values: false
+            key-prefix: "${spring.application.name}:"
+    mongodb:
+        uri: mongodb://admin:password@localhost:27017/${spring.application.name}?authSource=admin&directConnection=true
+        representation:
+            uuid: standard
+    kafka:
+        client-id: ${spring.application.name}
+        template:
+            observation-enabled: true
+        producer:
+            compression-type: zstd
+            batch-size: 32KB
+            properties:
+                linger.ms: 20
+                request.timeout.ms: 3000
+                retry.backoff.ms: 200
+                delivery.timeout.ms: 10000
+                max.block.ms: 5000
+        consumer:
+            group-id: ${spring.application.name}
+            auto-offset-reset: earliest
+            isolation-level: read_committed
+            max-poll-records: 100
+            fetch-max-wait: 100ms
+        retry:
+            topic:
+                enabled: true
+                attempts: 5
+                backoff:
+                    multiplier: 2.0
+                    max-delay: 10s
+        listener:
+            ack-mode: record
+            observation-enabled: true
+springdoc:
+    default-produces-media-type: application/json
+    writer-with-default-pretty-printer: true
+    writer-with-order-by-keys: true
+    openapi:
+        info:
+            title: ${spring.application.name}
+    swagger-ui:
+        path: /
+        disable-swagger-default-url: true
+        doc-expansion: none
+        filter: true
+        tags-sorter: alpha
+        operations-sorter: method
+        show-common-extensions: true
+        try-it-out-enabled: true
+        persist-authorization: true
+        display-request-duration: true
+        default-models-expand-depth: -1
+management:
+    endpoints:
+        access:
+            default: none
+        web:
+            exposure:
+                include: "health,metrics"
+    endpoint:
+        health:
+            access: read-only
+            show-details: when-authorized
+        metrics:
+            access: read-only
+    health:
+        diskspace:
+            enabled: false
+    metrics:
+        tags:
+            application: ${spring.application.name}
+        distribution:
+            percentiles:
+                "[http.server.requests]": 0.5, 0.95, 0.99
+    observations:
+        annotations:
+            enabled: true
+logging:
+    charset:
+        console: UTF-8
+    level:
+        root: WARN
+        org.springframework.boot.tomcat.TomcatWebServer: INFO
+        org.springdoc.core.events.SpringDocAppInitializer: ERROR
+        com.company: INFO
+    pattern:
+        console: "%n[%d{yyyy-MM-dd}] [%d{HH:mm:ss.SSS}] [${spring.application.name}] [%thread] %cyan([%logger] [%method] [%line] [%marker]) %highlight([%level]): %msg %magenta(%kvp %mdc) %ex%n%n"
+otp:
+    enabled: false
+    expiration: 5m
+    length: 6
+    attempts: 3
+outbox:
+    enabled: false
+    delay: 5s
+    lock: 30s
+    limit: 1000
+    attempts: 10
+resilience:
+    retry:
+        max-retries: 2
+        delay: 250
+        jitter: 100
+        multiplier: 2
+        max-delay: 2500
+    concurrency:
+        limit: 100

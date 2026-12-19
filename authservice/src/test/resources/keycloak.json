@@ -1,0 +1,141 @@
+{
+    "realm": "default",
+    "enabled": true,
+    "verifyEmail": true,
+    "resetPasswordAllowed": true,
+    "bruteForceProtected": true,
+    "failureFactor": 5,
+    "passwordPolicy": "hashAlgorithm(pbkdf2-sha256) and hashIterations(1)",
+    "authenticationFlows": [
+        {
+            "id": "7d0d7d2c-5b5e-4c0e-9a4b-3f1b6c1f2a10",
+            "alias": "passwordless",
+            "description": "Username validation only; the one-time password is validated by authservice",
+            "providerId": "basic-flow",
+            "topLevel": true,
+            "builtIn": false,
+            "authenticationExecutions": [
+                {
+                    "authenticator": "direct-grant-validate-username",
+                    "authenticatorFlow": false,
+                    "requirement": "REQUIRED",
+                    "priority": 10,
+                    "userSetupAllowed": false
+                }
+            ]
+        }
+    ],
+    "clients": [
+        {
+            "clientId": "authservice",
+            "secret": "authservice",
+            "serviceAccountsEnabled": true,
+            "directAccessGrantsEnabled": true,
+            "optionalClientScopes": [
+                "kc-admin-api"
+            ],
+            "defaultClientScopes": [
+                "basic",
+                "acr",
+                "roles",
+                "profile",
+                "email"
+            ]
+        },
+        {
+            "clientId": "authservice-passwordless",
+            "secret": "authservice-passwordless",
+            "standardFlowEnabled": false,
+            "directAccessGrantsEnabled": true,
+            "authenticationFlowBindingOverrides": {
+                "direct_grant": "7d0d7d2c-5b5e-4c0e-9a4b-3f1b6c1f2a10"
+            }
+        },
+        {
+            "clientId": "users-client",
+            "secret": "users-client",
+            "serviceAccountsEnabled": true
+        },
+        {
+            "clientId": "system-client",
+            "secret": "system-client",
+            "serviceAccountsEnabled": true
+        }
+    ],
+    "users": [
+        {
+            "username": "service-account-authservice",
+            "enabled": true,
+            "serviceAccountClientId": "authservice",
+            "realmRoles": [
+                "system"
+            ],
+            "clientRoles": {
+                "realm-management": [
+                    "manage-users"
+                ]
+            }
+        },
+        {
+            "username": "service-account-users-client",
+            "enabled": true,
+            "serviceAccountClientId": "users-client",
+            "realmRoles": [
+                "system",
+                "authservice:users"
+            ]
+        },
+        {
+            "username": "service-account-system-client",
+            "enabled": true,
+            "serviceAccountClientId": "system-client",
+            "realmRoles": [
+                "system"
+            ]
+        },
+        {
+            "firstName": "Admin",
+            "lastName": "Admin",
+            "username": "admin",
+            "email": "admin@mail.com",
+            "emailVerified": true,
+            "enabled": true,
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "P@$$w0rd"
+                }
+            ],
+            "realmRoles": [
+                "admin"
+            ]
+        },
+        {
+            "firstName": "User",
+            "lastName": "User",
+            "username": "user",
+            "email": "user@mail.com",
+            "emailVerified": true,
+            "enabled": true,
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "P@$$w0rd"
+                }
+            ]
+        }
+    ],
+    "roles": {
+        "realm": [
+            {
+                "name": "admin"
+            },
+            {
+                "name": "system"
+            },
+            {
+                "name": "authservice:users"
+            }
+        ]
+    }
+}
